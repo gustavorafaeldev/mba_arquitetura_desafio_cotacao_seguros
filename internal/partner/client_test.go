@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
+	"time"
 
 	"github.com/GuilhermeOliveira591/mba_arquitetura_desafio_cotacao_seguros/internal/platform"
 )
@@ -32,7 +33,7 @@ func TestQuoteReadsThePartnerResponse(t *testing.T) {
 	}))
 	defer closeServer()
 
-	quote, err := NewClient().Quote(context.Background(), p, map[string]string{"broker": "corretora-a"})
+	quote, err := NewClient(2*time.Second).Quote(context.Background(), p, map[string]string{"broker": "corretora-a"})
 	if err != nil {
 		t.Fatalf("Quote: %v", err)
 	}
@@ -60,7 +61,7 @@ func TestQuoteIdentifiesThePartnerThatFailed(t *testing.T) {
 	}))
 	defer closeServer()
 
-	_, err := NewClient().Quote(context.Background(), p, map[string]string{})
+	_, err := NewClient(2*time.Second).Quote(context.Background(), p, map[string]string{})
 	if err == nil {
 		t.Fatal("a 503 from the partner was treated as success")
 	}
@@ -80,7 +81,7 @@ func TestQuoteFailsOnUnreadableResponse(t *testing.T) {
 	}))
 	defer closeServer()
 
-	if _, err := NewClient().Quote(context.Background(), p, map[string]string{}); err == nil {
+	if _, err := NewClient(2*time.Second).Quote(context.Background(), p, map[string]string{}); err == nil {
 		t.Fatal("unreadable response was accepted")
 	}
 }
@@ -94,7 +95,7 @@ func TestQuoteHonoursCancellation(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 
-	if _, err := NewClient().Quote(ctx, p, map[string]string{}); err == nil {
+	if _, err := NewClient(2*time.Second).Quote(ctx, p, map[string]string{}); err == nil {
 		t.Fatal("cancelled context did not interrupt the call")
 	}
 }

@@ -7,7 +7,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/GuilhermeOliveira591/mba_arquitetura_desafio_cotacao_seguros/internal/platform"
 )
 
 const validBody = `{
@@ -17,7 +16,7 @@ const validBody = `{
 }`
 
 func testAPI(quoter Quoter) http.Handler {
-	return NewAPI(NewService(threePartners, quoter), []string{"corretora-a", "corretora-b"}).Routes()
+	return NewAPI(NewService(threePartners, quoter, nil, nil), []string{"corretora-a", "corretora-b"}).Routes()
 }
 
 func postQuotes(h http.Handler, tenant, body string) *httptest.ResponseRecorder {
@@ -92,20 +91,20 @@ func TestQuotesRejectsInvalidBody(t *testing.T) {
 	}
 }
 
-func TestQuotesResponds502WithTheNameOfThePartnerThatWentDown(t *testing.T) {
+func TestQuotesRespondsPartialWhenPartnerFails(t *testing.T) {
 	quoter := &fakeQuoter{premiums: defaultPremiums(), failOn: "partner-flaky"}
 	response := postQuotes(testAPI(quoter), "corretora-a", validBody)
 
-	if response.Code != http.StatusBadGateway {
-		t.Fatalf("status %d, expected 502", response.Code)
+	if response.Code != http.StatusOK {
+		t.Fatalf("status %d, expected 200 with degraded partial quotes", response.Code)
 	}
 
-	var body platform.ErrorBody
+	var body Response
 	if err := json.Unmarshal(response.Body.Bytes(), &body); err != nil {
-		t.Fatalf("unreadable error: %v", err)
+		t.Fatalf("unreadable response: %v", err)
 	}
-	if body.Partner != "partner-flaky" {
-		t.Errorf("partner blamed %q, expected partner-flaky", body.Partner)
+	if len(body.Quotes) != 2 || !body.Degraded {
+		t.Fatalf("expected 2 quotes and degraded=true, got %d degraded=%v", len(body.Quotes), body.Degraded)
 	}
 }
 

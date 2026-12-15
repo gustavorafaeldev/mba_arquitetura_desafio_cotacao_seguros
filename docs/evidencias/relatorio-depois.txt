@@ -1,0 +1,5 @@
+# Pendente: executar com Docker Desktop ativo nesta máquina
+# Comando: make down && make reproduce | tee docs/evidencias/relatorio-depois.txt
+#
+# Commit da solução: 3ff2f5d
+# Comparar p95 e taxa de sucesso com relatorio-antes.txt (commit cbc3c1e via git worktree).

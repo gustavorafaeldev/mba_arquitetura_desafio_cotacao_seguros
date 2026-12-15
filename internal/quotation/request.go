@@ -61,8 +61,18 @@ type partnerRequest struct {
 	Request
 }
 
+// QuoteProvenance describes how each premium was obtained.
+type QuoteProvenance struct {
+	Partner    string `json:"partner"`
+	Source     string `json:"source"` // live, cache, unavailable
+	CacheAgeMs *int64 `json:"cache_age_ms,omitempty"`
+}
+
 type Response struct {
-	TenantID  string          `json:"tenant_id"`
-	Quotes    []partner.Quote `json:"quotes"`
-	ElapsedMs int64           `json:"elapsed_ms"`
+	TenantID     string            `json:"tenant_id"`
+	Quotes       []partner.Quote   `json:"quotes"`
+	ElapsedMs    int64             `json:"elapsed_ms"`
+	Degraded     bool              `json:"degraded"`
+	Provenance   []QuoteProvenance `json:"provenance,omitempty"`
+	MissingCount int               `json:"missing_partners_count,omitempty"`
 }

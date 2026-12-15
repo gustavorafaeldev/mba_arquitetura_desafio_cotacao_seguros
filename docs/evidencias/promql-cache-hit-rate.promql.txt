@@ -1,0 +1,5 @@
+# Janela: [5m]
+sum(rate(quotation_cache_lookups_total{result="hit"}[5m]))
+/
+sum(rate(quotation_cache_lookups_total[5m]))
+# Legenda: curva sobe após repetir as 5 cotações do loadgen; ~98% na carga padrão (não confundir com produção §8 P-01 30%).

@@ -1,0 +1,5 @@
+# Janela: [5m]
+histogram_quantile(0.95,
+  sum(rate(http_server_request_duration_seconds_bucket{http_route="POST /quotes"}[5m])) by (le)
+)
+# Legenda: comparar captura antes (starter) vs depois (esta entrega), mesma escala.

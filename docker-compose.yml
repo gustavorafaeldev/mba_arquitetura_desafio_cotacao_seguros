@@ -46,7 +46,15 @@ services:
       # escrever uma linha para ver o trace da requisicao no Jaeger. Para desligar: OTEL_SDK_DISABLED=true.
       OTEL_SERVICE_NAME: quotation-api
       OTEL_EXPORTER_OTLP_ENDPOINT: "http://otel-collector:4317"
+      REDIS_URL: "redis://redis:6379/0"
+      CACHE_TTL_SECONDS: "3600"
+      PARTNER_HTTP_TIMEOUT_MS: "2500"
+      BREAKER_CONSECUTIVE_FAILURES: "5"
+      BREAKER_OPEN_TIMEOUT_SECONDS: "10"
+      BREAKER_HALF_OPEN_MAX_REQUESTS: "2"
     depends_on:
+      redis:
+        condition: service_healthy
       partner-slow:
         condition: service_healthy
       partner-flaky:

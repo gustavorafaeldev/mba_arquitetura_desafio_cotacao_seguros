@@ -61,6 +61,12 @@ func (a *API) quote(w http.ResponseWriter, r *http.Request) {
 
 	response, err := a.service.Quote(r.Context(), tenant, request)
 	if err != nil {
+		if errors.Is(err, ErrNoQuotesAvailable) {
+			platform.WriteJSON(w, http.StatusServiceUnavailable, platform.ErrorBody{
+				Message: "no insurer quotes available; retry later or contact support",
+			})
+			return
+		}
 		a.respondPartnerFailure(w, err)
 		return
 	}

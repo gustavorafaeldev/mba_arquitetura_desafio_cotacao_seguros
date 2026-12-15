@@ -10,9 +10,11 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/GuilhermeOliveira591/mba_arquitetura_desafio_cotacao_seguros/internal/cache"
 	"github.com/GuilhermeOliveira591/mba_arquitetura_desafio_cotacao_seguros/internal/partner"
 	"github.com/GuilhermeOliveira591/mba_arquitetura_desafio_cotacao_seguros/internal/platform"
 	"github.com/GuilhermeOliveira591/mba_arquitetura_desafio_cotacao_seguros/internal/quotation"
+	"github.com/GuilhermeOliveira591/mba_arquitetura_desafio_cotacao_seguros/internal/resilience"
 )
 
 func main() {
@@ -29,8 +31,40 @@ func main() {
 		log.Fatalf("telemetry: %v", err)
 	}
 
+	metrics, err := resilience.NewMetrics()
+	if err != nil {
+		log.Fatalf("business metrics: %v", err)
+	}
+
+	partnerNames := make([]string, len(cfg.Partners))
+	for i, p := range cfg.Partners {
+		partnerNames[i] = p.Name
+		metrics.SetBreakerState(p.Name, resilience.StateClosed)
+	}
+
+	breakers := resilience.NewBreakerSet(partnerNames, resilience.BreakerConfig{
+		ConsecutiveFailures:   cfg.Resilience.BreakerConsecutive,
+		OpenTimeout:           cfg.Resilience.BreakerOpenTimeout,
+		HalfOpenMaxRequests:   cfg.Resilience.BreakerHalfOpenMax,
+		OnStateChange:         metrics.RecordBreakerTransition,
+	})
+
+	baseClient := partner.NewClient(cfg.Resilience.PartnerTimeout)
+	protected := partner.NewProtected(baseClient, breakers, metrics)
+
+	quoteCache, err := cache.NewStore(cfg.Redis.URL, cfg.Redis.TTL)
+	if err != nil {
+		log.Fatalf("redis: %v", err)
+	}
+	pingCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if err := quoteCache.Ping(pingCtx); err != nil {
+		log.Fatalf("redis ping: %v", err)
+	}
+	defer func() { _ = quoteCache.Close() }()
+
 	api := quotation.NewAPI(
-		quotation.NewService(cfg.Partners, partner.NewClient()),
+		quotation.NewService(cfg.Partners, protected, quoteCache, metrics),
 		cfg.Tenants,
 	)
 
@@ -53,8 +87,8 @@ func main() {
 		}
 	}()
 
-	log.Printf("quotation-api listening on %s | partners=%d brokers=%v",
-		server.Addr, len(cfg.Partners), cfg.Tenants)
+	log.Printf("quotation-api listening on %s | partners=%d brokers=%v cache_ttl=%s partner_timeout=%s",
+		server.Addr, len(cfg.Partners), cfg.Tenants, cfg.Redis.TTL, cfg.Resilience.PartnerTimeout)
 	if err := server.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 		log.Fatalf("server stopped: %v", err)
 	}

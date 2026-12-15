@@ -3,7 +3,6 @@ package quotation
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -61,7 +60,7 @@ func defaultPremiums() map[string]int64 {
 
 func TestQuoteAggregatesTheThreePartnersSortedByPremium(t *testing.T) {
 	quoter := &fakeQuoter{premiums: defaultPremiums()}
-	response, err := NewService(threePartners, quoter).Quote(context.Background(), "corretora-a", validRequest())
+	response, err := NewService(threePartners, quoter, nil, nil).Quote(context.Background(), "corretora-a", validRequest())
 	if err != nil {
 		t.Fatalf("Quote: %v", err)
 	}
@@ -84,7 +83,7 @@ func TestQuoteCallsThePartnersSerially(t *testing.T) {
 	quoter := &fakeQuoter{delay: 40 * time.Millisecond, premiums: defaultPremiums()}
 
 	start := time.Now()
-	if _, err := NewService(threePartners, quoter).Quote(context.Background(), "corretora-a", validRequest()); err != nil {
+	if _, err := NewService(threePartners, quoter, nil, nil).Quote(context.Background(), "corretora-a", validRequest()); err != nil {
 		t.Fatalf("Quote: %v", err)
 	}
 	elapsed := time.Since(start)
@@ -97,27 +96,24 @@ func TestQuoteCallsThePartnersSerially(t *testing.T) {
 	}
 }
 
-func TestOnePartnerDownBringsDownTheWholeRequest(t *testing.T) {
+func TestOnePartnerDownReturnsPartialDegradedResponse(t *testing.T) {
 	quoter := &fakeQuoter{premiums: defaultPremiums(), failOn: "partner-flaky"}
 
-	_, err := NewService(threePartners, quoter).Quote(context.Background(), "corretora-a", validRequest())
-	if err == nil {
-		t.Fatal("one partner down and the request answered success — there is a fallback where there should be none")
+	response, err := NewService(threePartners, quoter, nil, nil).Quote(context.Background(), "corretora-a", validRequest())
+	if err != nil {
+		t.Fatalf("partial fallback should answer success: %v", err)
 	}
-
-	var failure *partner.Error
-	if !errors.As(err, &failure) || failure.Partner != "partner-flaky" {
-		t.Fatalf("error %v does not identify the partner that failed", err)
+	if len(response.Quotes) != 2 {
+		t.Fatalf("%d quotes, expected 2 when one partner fails", len(response.Quotes))
 	}
-
-	if last := quoter.calls[len(quoter.calls)-1]; last != "partner-flaky" {
-		t.Errorf("last partner called was %q, expected partner-flaky", last)
+	if !response.Degraded || response.MissingCount != 1 {
+		t.Fatalf("expected degraded partial response, got degraded=%v missing=%d", response.Degraded, response.MissingCount)
 	}
 }
 
 func TestBrokerGoesInThePartnerRequest(t *testing.T) {
 	quoter := &fakeQuoter{premiums: defaultPremiums()}
-	service := NewService(threePartners[:1], quoter)
+	service := NewService(threePartners[:1], quoter, nil, nil)
 
 	if _, err := service.Quote(context.Background(), "corretora-a", validRequest()); err != nil {
 		t.Fatalf("Quote: %v", err)
