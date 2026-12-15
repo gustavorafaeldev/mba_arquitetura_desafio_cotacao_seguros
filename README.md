@@ -58,4 +58,4 @@ O relatório **antes** deve ser gerado no commit inicial (`cbc3c1e`) — ver pas
 
 ## Fork
 
-Repositório de entrega: `https://github.com/gustavorafaeldev/mba_arquitetura_desafio_cotacao_seguros` (branch `main`).
+Repositório de entrega: **https://github.com/gustavorafaeldev/mba_arquitetura_desafio_cotacao_seguros** (branch `main`).
