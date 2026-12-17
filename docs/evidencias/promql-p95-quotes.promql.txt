@@ -1,5 +1,4 @@
-# Janela: [5m]
-histogram_quantile(0.95,
-  sum(rate(http_server_request_duration_seconds_bucket{http_route="POST /quotes"}[5m])) by (le)
-)
-# Legenda: comparar captura antes (starter) vs depois (esta entrega), mesma escala.
+# comando: Prometheus UI http://localhost:9090/graph · range_input=10m · tab Graph
+# janela: Last 10 minutes da execução "depois"
+histogram_quantile(0.95, sum by (le) (rate(http_server_request_duration_seconds_bucket[1m])))
+# legenda: p95 do POST /quotes depois da intervenção; sob carga padrão cai para ~0,2 s (relatório loadgen p95 205ms).

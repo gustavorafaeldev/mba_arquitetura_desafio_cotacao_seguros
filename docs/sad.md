@@ -151,9 +151,9 @@ Corretoras multi-tenant com SLA de cotação percebida; Prumo reduz custo variá
 
 | ID | Requisito | Métrica | Hoje (starter, ver nota) | Alvo (PoC) | Medição | Por que |
 |----|-----------|---------|--------------------------|------------|---------|---------|
-| RNF-01 | Latência cotação sob carga | p95 `POST /quotes` | **~8,01 s** (roteiro; medir local com `make reproduce`) | **< 3,0 s** (mesma carga 50 VUs) | Prometheus `http_server_request_duration_seconds` | Corretor com cliente na linha |
-| RNF-02 | Taxa de sucesso HTTP 2xx sob carga | % sucesso load 200 req | **60%** (120/200) | **≥ 85%** | Relatório `make reproduce` | Menos 502 total |
-| RNF-03 | Disponibilidade percebida | % respostas com ≥1 prêmio | ≈ taxa sucesso hoje | **≥ 95%** | Contagem `degraded` + sucesso | Fallback parcial |
+| RNF-01 | Latência cotação sob carga | p95 `POST /quotes` | **8,00 s** (`docs/evidencias/relatorio-antes.txt`, carga 200×50) | **< 3,0 s** — medido **205 ms** no depois | Prometheus `http_server_request_duration_seconds` + relatório loadgen | Corretor com cliente na linha |
+| RNF-02 | Taxa de sucesso HTTP 2xx sob carga | % sucesso load 200 req | **60%** (119/200) | **≥ 85%** — medido **100%** (200/200) | `docs/evidencias/relatorio-depois.txt` | Menos 502 total |
+| RNF-03 | Disponibilidade percebida | % respostas com ≥1 prêmio | **60%** (tudo-ou-nada) | **≥ 95%** — medido **100%** | Relatório loadgen (HTTP 200 com `degraded` permitido) | Fallback parcial |
 | RNF-04 | Custo parceiro | consultas compradas/dia | 360.000 (sem cache) | ≤ 252.000 @30% hit (§8) | `quotation_cache_lookups_total` + modelo | Margem bruta |
 | RNF-05 | Isolamento tenant cache | colisão chave entre corretoras | N/A (sem cache) | **0** incidentes | `PartnerCacheKey` + teste `TestPartnerKeyIncludesTenant` | LGPD |
 

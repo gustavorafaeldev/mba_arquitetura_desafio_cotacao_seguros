@@ -1,5 +1,120 @@
-# Pendente: executar com Docker Desktop ativo nesta máquina
-# Comando: make down && make reproduce | tee docs/evidencias/relatorio-depois.txt
-#
-# Commit da solução: 3ff2f5d
-# Comparar p95 e taxa de sucesso com relatorio-antes.txt (commit cbc3c1e via git worktree).
+comando: docker compose up -d --build --wait && docker compose run --rm loadgen
+commit: 9265ccf (solucao na main)
+instante: 2026-12-17T12:12:43Z
+
+ Container cotacao-partner-flaky Running 
+ Container cotacao-jaeger Running 
+ Container cotacao-partner-slow Running 
+ Container cotacao-redis Running 
+ Container cotacao-otel-collector Running 
+ Container cotacao-partner-degrading Running 
+ Container cotacao-quotation-api Running 
+ Container cotacao-partner-flaky Waiting 
+ Container cotacao-partner-degrading Waiting 
+ Container cotacao-redis Waiting 
+ Container cotacao-partner-slow Waiting 
+ Container cotacao-partner-slow Healthy 
+ Container cotacao-partner-degrading Healthy 
+ Container cotacao-redis Healthy 
+ Container cotacao-partner-flaky Healthy 
+ Image mba_arquitetura_desafio_cotacao_seguros-loadgen Building 
+ Image mba_arquitetura_desafio_cotacao_seguros-partner-flaky Building 
+ Image mba_arquitetura_desafio_cotacao_seguros-quotation-api Building 
+ Image mba_arquitetura_desafio_cotacao_seguros-partner-degrading Building 
+ Image mba_arquitetura_desafio_cotacao_seguros-partner-slow Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 3.25kB done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.04kB done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/golang:1.25-alpine
+#3 DONE 0.2s
+
+#4 [internal] load metadata for docker.io/library/alpine:3.20
+#4 DONE 0.2s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 119B done
+#5 DONE 0.0s
+
+#6 [build 1/6] FROM docker.io/library/golang:1.25-alpine@sha256:1ae0735f00daffa3aaf1363a5184c0d2dc55c78e3db4ec70241cdac97bf84b59
+#6 resolve docker.io/library/golang:1.25-alpine@sha256:1ae0735f00daffa3aaf1363a5184c0d2dc55c78e3db4ec70241cdac97bf84b59 0.0s done
+#6 DONE 0.0s
+
+#7 [stage-1 1/2] FROM docker.io/library/alpine:3.20@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc
+#7 resolve docker.io/library/alpine:3.20@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc 0.0s done
+#7 DONE 0.0s
+
+#8 [internal] load build context
+#8 transferring context: 2.40kB done
+#8 DONE 0.0s
+
+#9 [build 3/6] COPY go.mod go.sum ./
+#9 CACHED
+
+#10 [build 4/6] RUN go mod download
+#10 CACHED
+
+#11 [build 2/6] WORKDIR /src
+#11 CACHED
+
+#12 [build 5/6] COPY . .
+#12 CACHED
+
+#13 [build 6/6] RUN CGO_ENABLED=0 go build -trimpath -o /out/app ./cmd/loadgen
+#13 DONE 52.5s
+
+#7 [stage-1 1/2] FROM docker.io/library/alpine:3.20@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc
+#7 CACHED
+
+#14 [stage-1 2/2] COPY --from=build /out/app /app
+#14 DONE 0.1s
+
+#15 exporting to image
+#15 exporting layers
+#15 exporting layers 1.4s done
+#15 exporting manifest sha256:ff50332b1a9105798a3c7860e2c6c8ad5c7555eb4dbb7dd531edd3fb67a3fec2 0.0s done
+#15 exporting config sha256:4b427ed966c58ac4a0ab4c6f829281f1fb2a15a37b6330fc72e4518c8f99a2ba 0.0s done
+#15 exporting attestation manifest sha256:757f9bd8d38353cbf2873d8458cb35c43726cebb18d0f5a71bdb6e9e7fc3df39 0.0s done
+#15 exporting manifest list sha256:feb0b00cebbf5421892de537324acb78cfd2537c810db6a20c61c49827160949 done
+#15 naming to docker.io/library/mba_arquitetura_desafio_cotacao_seguros-loadgen:latest done
+#15 unpacking to docker.io/library/mba_arquitetura_desafio_cotacao_seguros-loadgen:latest
+#15 unpacking to docker.io/library/mba_arquitetura_desafio_cotacao_seguros-loadgen:latest 0.2s done
+#15 DONE 1.7s
+
+#16 resolving provenance for metadata file
+#16 DONE 0.1s
+ Image mba_arquitetura_desafio_cotacao_seguros-loadgen Built 
+ Container cotacao-quotation-api Waiting 
+ Container cotacao-quotation-api Healthy 
+ Container mba_arquitetura_desafio_cotacao_seguros-loadgen-run-8728e5bf6c5a Creating 
+ Container mba_arquitetura_desafio_cotacao_seguros-loadgen-run-8728e5bf6c5a Created 
+baseline: 10 requests, one at a time...
+load: 200 requests, 50 at a time...
+
+loadgen · http://quotation-api:8080/quotes · tenant corretora-a · 5 distinct quotes
+
+baseline — 10 requests, 1 in flight, 12:13:41 UTC to 12:13:51 UTC
+  success        10 of 10 (100%)
+  latency        p50 201ms   p95 2.05s   p99 2.05s   max 2.05s
+  throughput     1.0 req/s in 10.07s
+
+load — 200 requests, 50 in flight, 12:13:51 UTC to 12:13:52 UTC
+  success        200 of 200 (100%)
+  latency        p50 9ms   p95 205ms   p99 224ms   max 226ms
+  throughput     775.7 req/s in 257ms
+
+baseline → load
+  p95 latency    2.05s → 205ms   0.1x
+  max latency    2.05s → 226ms   0.1x
+  success        100% → 100%
+  throughput     1.0 → 775.7 req/s
+
+where to look
+  Jaeger         http://localhost:16686 · service quotation-api · operation POST /quotes
+  load window    12:13:51 UTC to 12:13:52 UTC (sort by longest first)
+  step by step   docs/roteiro-cenario-de-falha.md
+

@@ -1,5 +1,7 @@
-# Janela: [5m]
-sum(rate(quotation_cache_lookups_total{result="hit"}[5m]))
-/
-sum(rate(quotation_cache_lookups_total[5m]))
-# Legenda: curva sobe após repetir as 5 cotações do loadgen; ~98% na carga padrão (não confundir com produção §8 P-01 30%).
+# comando: Prometheus UI http://localhost:9090/graph · range_input=15m · tab Graph
+# janela: Last 15 minutes
+quotation_cache_lookups_total
+# (alternativa para hit rate instantâneo, mesma janela)
+#   sum(rate(quotation_cache_lookups_total{result="hit"}[1m])) / sum(rate(quotation_cache_lookups_total[1m]))
+# legenda: série result=hit salta quando a carga de 5 riscos aquece o Redis; result=miss cresce na recarga com riscos distintos.
+# NÃO usar o hit da carga na planilha da seção 8 — produção usa P-01 (30%).

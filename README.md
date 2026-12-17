@@ -52,9 +52,9 @@ Não usamos CPF, placa nem `quote_id` em métricas/spans.
 2. Estado de breaker em Redis para coerência multi-réplica.  
 3. Fila assíncrona para recotação em background quando só cache stale existir.
 
-## Evidência "antes"
+## Evidência "antes" e "depois"
 
-O relatório **antes** deve ser gerado no commit inicial (`cbc3c1e`) — ver passos em `docs/evidencias/README.md`. O relatório **depois** é `make reproduce` nesta branch após `make down`.
+Relatórios, PromQL, PNGs e traces Jaeger estão em [`docs/evidencias/`](docs/evidencias/) — catálogo em [`docs/evidencias/README.md`](docs/evidencias/README.md). Antes = commit `cbc3c1e`; depois = esta `main`.
 
 ## Fork
 

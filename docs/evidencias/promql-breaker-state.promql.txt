@@ -1,3 +1,9 @@
-# Janela: Last 1h no Prometheus UI (ou [5m] em painel)
+# comando: Prometheus UI http://localhost:9090/graph · range_input=15m · tab Graph
+# janela: Last 15 minutes (carga padrão + 80 req sequenciais para abrir o breaker da partner-flaky)
 quotation_circuit_breaker_state
-# Legenda: degrau 0→1→2→0 por partner durante make load após rajada flaky seq 49-57.
+# 0=closed, 1=open, 2=half_open · label partner
+# legenda: partner-flaky sai de 0, sobe a 1 (aberto) e oscila com half_open (2) no cooldown de 10s.
+
+# transições (origem → destino):
+quotation_circuit_breaker_transitions_total
+# medido: closed→open=1, open→half_open=11, half_open→open=10, half_open→closed=1

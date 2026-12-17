@@ -1,0 +1,449 @@
+{
+  "data": [
+    {
+      "traceID": "493b43d839128343b8ec0a65e3e36270",
+      "spans": [
+        {
+          "traceID": "493b43d839128343b8ec0a65e3e36270",
+          "spanID": "257a97cdea21575e",
+          "operationName": "partner.Quote",
+          "references": [
+            {
+              "refType": "CHILD_OF",
+              "traceID": "493b43d839128343b8ec0a65e3e36270",
+              "spanID": "a2f0dd06295922a5"
+            }
+          ],
+          "startTime": 1797509700817430,
+          "duration": 165719,
+          "tags": [
+            {
+              "key": "internal.span.format",
+              "type": "string",
+              "value": "otlp"
+            },
+            {
+              "key": "otel.scope.name",
+              "type": "string",
+              "value": "partner/protected"
+            },
+            {
+              "key": "otel.status_code",
+              "type": "string",
+              "value": "OK"
+            },
+            {
+              "key": "partner",
+              "type": "string",
+              "value": "partner-degrading"
+            },
+            {
+              "key": "span.kind",
+              "type": "string",
+              "value": "internal"
+            }
+          ],
+          "logs": [],
+          "processID": "p1",
+          "warnings": null
+        },
+        {
+          "traceID": "493b43d839128343b8ec0a65e3e36270",
+          "spanID": "a2f0dd06295922a5",
+          "operationName": "quotation.aggregate",
+          "references": [
+            {
+              "refType": "CHILD_OF",
+              "traceID": "493b43d839128343b8ec0a65e3e36270",
+              "spanID": "bd8f4b6a241e6bcd"
+            }
+          ],
+          "startTime": 1797509699113906,
+          "duration": 1869929,
+          "tags": [
+            {
+              "key": "internal.span.format",
+              "type": "string",
+              "value": "otlp"
+            },
+            {
+              "key": "otel.scope.name",
+              "type": "string",
+              "value": "quotation/service"
+            },
+            {
+              "key": "otel.status_code",
+              "type": "string",
+              "value": "OK"
+            },
+            {
+              "key": "span.kind",
+              "type": "string",
+              "value": "internal"
+            },
+            {
+              "key": "tenant_id",
+              "type": "string",
+              "value": "corretora-a"
+            }
+          ],
+          "logs": [],
+          "processID": "p1",
+          "warnings": null
+        },
+        {
+          "traceID": "493b43d839128343b8ec0a65e3e36270",
+          "spanID": "bd8f4b6a241e6bcd",
+          "operationName": "POST /quotes",
+          "references": [],
+          "startTime": 1797509699113850,
+          "duration": 1870117,
+          "tags": [
+            {
+              "key": "client.address",
+              "type": "string",
+              "value": "172.18.0.1"
+            },
+            {
+              "key": "http.request.body.size",
+              "type": "int64",
+              "value": 164
+            },
+            {
+              "key": "http.request.method",
+              "type": "string",
+              "value": "POST"
+            },
+            {
+              "key": "http.response.body.size",
+              "type": "int64",
+              "value": 584
+            },
+            {
+              "key": "http.response.status_code",
+              "type": "int64",
+              "value": 200
+            },
+            {
+              "key": "internal.span.format",
+              "type": "string",
+              "value": "otlp"
+            },
+            {
+              "key": "network.peer.address",
+              "type": "string",
+              "value": "172.18.0.1"
+            },
+            {
+              "key": "network.peer.port",
+              "type": "int64",
+              "value": 34818
+            },
+            {
+              "key": "network.protocol.version",
+              "type": "string",
+              "value": "1.1"
+            },
+            {
+              "key": "otel.scope.name",
+              "type": "string",
+              "value": "go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
+            },
+            {
+              "key": "otel.scope.version",
+              "type": "string",
+              "value": "0.69.0"
+            },
+            {
+              "key": "server.address",
+              "type": "string",
+              "value": "127.0.0.1"
+            },
+            {
+              "key": "server.port",
+              "type": "int64",
+              "value": 8080
+            },
+            {
+              "key": "span.kind",
+              "type": "string",
+              "value": "server"
+            },
+            {
+              "key": "url.path",
+              "type": "string",
+              "value": "/quotes"
+            },
+            {
+              "key": "url.scheme",
+              "type": "string",
+              "value": "http"
+            },
+            {
+              "key": "user_agent.original",
+              "type": "string",
+              "value": "Go-http-client/1.1"
+            }
+          ],
+          "logs": [],
+          "processID": "p1",
+          "warnings": null
+        },
+        {
+          "traceID": "493b43d839128343b8ec0a65e3e36270",
+          "spanID": "f4430d3da956dcc3",
+          "operationName": "HTTP POST",
+          "references": [
+            {
+              "refType": "CHILD_OF",
+              "traceID": "493b43d839128343b8ec0a65e3e36270",
+              "spanID": "85f614df1e7a2dd3"
+            }
+          ],
+          "startTime": 1797509699114218,
+          "duration": 1700942,
+          "tags": [
+            {
+              "key": "http.request.method",
+              "type": "string",
+              "value": "POST"
+            },
+            {
+              "key": "http.response.status_code",
+              "type": "int64",
+              "value": 200
+            },
+            {
+              "key": "internal.span.format",
+              "type": "string",
+              "value": "otlp"
+            },
+            {
+              "key": "network.protocol.version",
+              "type": "string",
+              "value": "1.1"
+            },
+            {
+              "key": "otel.scope.name",
+              "type": "string",
+              "value": "go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
+            },
+            {
+              "key": "otel.scope.version",
+              "type": "string",
+              "value": "0.69.0"
+            },
+            {
+              "key": "server.address",
+              "type": "string",
+              "value": "partner-slow"
+            },
+            {
+              "key": "server.port",
+              "type": "int64",
+              "value": 8080
+            },
+            {
+              "key": "span.kind",
+              "type": "string",
+              "value": "client"
+            },
+            {
+              "key": "url.full",
+              "type": "string",
+              "value": "http://partner-slow:8080/quotes"
+            }
+          ],
+          "logs": [],
+          "processID": "p1",
+          "warnings": null
+        },
+        {
+          "traceID": "493b43d839128343b8ec0a65e3e36270",
+          "spanID": "5b9e41b5e39fd033",
+          "operationName": "HTTP POST",
+          "references": [
+            {
+              "refType": "CHILD_OF",
+              "traceID": "493b43d839128343b8ec0a65e3e36270",
+              "spanID": "257a97cdea21575e"
+            }
+          ],
+          "startTime": 1797509700817665,
+          "duration": 165420,
+          "tags": [
+            {
+              "key": "http.request.method",
+              "type": "string",
+              "value": "POST"
+            },
+            {
+              "key": "http.response.status_code",
+              "type": "int64",
+              "value": 200
+            },
+            {
+              "key": "internal.span.format",
+              "type": "string",
+              "value": "otlp"
+            },
+            {
+              "key": "network.protocol.version",
+              "type": "string",
+              "value": "1.1"
+            },
+            {
+              "key": "otel.scope.name",
+              "type": "string",
+              "value": "go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
+            },
+            {
+              "key": "otel.scope.version",
+              "type": "string",
+              "value": "0.69.0"
+            },
+            {
+              "key": "server.address",
+              "type": "string",
+              "value": "partner-degrading"
+            },
+            {
+              "key": "server.port",
+              "type": "int64",
+              "value": 8080
+            },
+            {
+              "key": "span.kind",
+              "type": "string",
+              "value": "client"
+            },
+            {
+              "key": "url.full",
+              "type": "string",
+              "value": "http://partner-degrading:8080/quotes"
+            }
+          ],
+          "logs": [],
+          "processID": "p1",
+          "warnings": null
+        },
+        {
+          "traceID": "493b43d839128343b8ec0a65e3e36270",
+          "spanID": "85f614df1e7a2dd3",
+          "operationName": "partner.Quote",
+          "references": [
+            {
+              "refType": "CHILD_OF",
+              "traceID": "493b43d839128343b8ec0a65e3e36270",
+              "spanID": "a2f0dd06295922a5"
+            }
+          ],
+          "startTime": 1797509699114168,
+          "duration": 1701146,
+          "tags": [
+            {
+              "key": "internal.span.format",
+              "type": "string",
+              "value": "otlp"
+            },
+            {
+              "key": "otel.scope.name",
+              "type": "string",
+              "value": "partner/protected"
+            },
+            {
+              "key": "otel.status_code",
+              "type": "string",
+              "value": "OK"
+            },
+            {
+              "key": "partner",
+              "type": "string",
+              "value": "partner-slow"
+            },
+            {
+              "key": "span.kind",
+              "type": "string",
+              "value": "internal"
+            }
+          ],
+          "logs": [],
+          "processID": "p1",
+          "warnings": null
+        },
+        {
+          "traceID": "493b43d839128343b8ec0a65e3e36270",
+          "spanID": "96c0041c74eb80bc",
+          "operationName": "partner.Quote",
+          "references": [
+            {
+              "refType": "CHILD_OF",
+              "traceID": "493b43d839128343b8ec0a65e3e36270",
+              "spanID": "a2f0dd06295922a5"
+            }
+          ],
+          "startTime": 1797509700817162,
+          "duration": 22,
+          "tags": [
+            {
+              "key": "internal.span.format",
+              "type": "string",
+              "value": "otlp"
+            },
+            {
+              "key": "otel.scope.name",
+              "type": "string",
+              "value": "partner/protected"
+            },
+            {
+              "key": "otel.status_code",
+              "type": "string",
+              "value": "OK"
+            },
+            {
+              "key": "partner",
+              "type": "string",
+              "value": "partner-flaky"
+            },
+            {
+              "key": "partner.circuit_breaker.short_circuit",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "key": "span.kind",
+              "type": "string",
+              "value": "internal"
+            }
+          ],
+          "logs": [],
+          "processID": "p1",
+          "warnings": null
+        }
+      ],
+      "processes": {
+        "p1": {
+          "serviceName": "quotation-api",
+          "tags": [
+            {
+              "key": "telemetry.sdk.language",
+              "type": "string",
+              "value": "go"
+            },
+            {
+              "key": "telemetry.sdk.name",
+              "type": "string",
+              "value": "opentelemetry"
+            },
+            {
+              "key": "telemetry.sdk.version",
+              "type": "string",
+              "value": "1.44.0"
+            }
+          ]
+        }
+      },
+      "warnings": null
+    }
+  ]
+}

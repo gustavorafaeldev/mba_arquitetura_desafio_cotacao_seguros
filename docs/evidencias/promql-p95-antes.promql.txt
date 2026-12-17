@@ -1,0 +1,4 @@
+# comando: Prometheus UI http://localhost:9090/graph · range_input=10m · tab Graph
+# janela: Last 10 minutes (durante make/load do starter, 12:05–12:07 UTC)
+histogram_quantile(0.95, sum by (le) (rate(http_server_request_duration_seconds_bucket[1m])))
+# legenda: p95 do POST /quotes no "antes"; sobe de ~2s (baseline) para ~8s com 50 em voo.
