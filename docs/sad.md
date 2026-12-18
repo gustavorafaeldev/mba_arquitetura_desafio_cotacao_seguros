@@ -203,11 +203,29 @@ Implementação: `internal/quotation/cache_key.go` (`PartnerCacheKey`).
 
 ### 4.4 Hospedagem (decisão D-04)
 
-**Contexto:** LGPD (dados no Brasil, minimização) + SUSEP (retenção 5 anos de cotações **apresentadas**).
+**Contexto:** a Prumo é **operadora** LGPD: cada `POST /quotes` carrega CPF, ano de nascimento e placa, e o contrato com a corretora (controladora) exige minimização, prazo de descarte e **proibição de uso cruzado** entre tenants. A SUSEP exige que toda cotação **apresentada** seja auditável (seguradora, prêmio, corretora, instante), retida **5 anos** e **não regravável** — inclusive quando a resposta veio de cache ou fallback. Residência, retenção e segregação decidem onde a plataforma roda; o PoC continua no Compose local (`docker-compose.yml`), sem custo cloud.
 
-**Opções:** cloud pública só — residência e DPA complexos; on-premise — capex; **híbrido** PoC local / produção **on-premise ou cloud BR** com Redis dedicado por tenant lógico — escolhido para produção alvo.
+**Opções consideradas:**
 
-**PoC:** Compose local (`docker-compose.yml`) sem custo cloud.
+| Opção | Motivo regulatório | Motivo financeiro | Destino |
+|-------|--------------------|-------------------|---------|
+| (A) Cloud pública **fora** do Brasil | Transferência internacional de CPF/placa; DPA e cláusulas de transferência mais pesados para a operadora | Região mais barata em alguns SKUs | **Descartada** |
+| (B) **On-premise** no datacenter da Prumo | Residência e custódia física máximas; a Prumo controla disco, backup e acesso | Capex de racks, storage WORM próprio, plantão 24/7 e DR secundário também on-prem; o time atual é 0,5 FTE SRE (§8.5) | **Descartada** |
+| (C) **Cloud pública em região Brasil** (ex.: `sa-east-1` / equivalente com residência BR e DPA) | Dados, Redis, backups e acervo SUSEP na mesma região BR; subprocessador sob DPA; segregação lógica por `tenant_id` na chave de cache | Opex previsível; Redis gerenciado e object storage com retenção legal cabem na planilha da §8.3–8.4 | **Escolhida** |
+
+**Escolha única:** produção da `quotation-api`, do Redis de cache e do acervo de auditoria SUSEP em **cloud pública com região no Brasil**. Cache Redis **dedicado** a este produto (não compartilhado com outros sistemas da Prumo). Chave com `tenant_id` (D-02) permanece a barreira de segregação LGPD. Object storage da mesma região com retenção legal / WORM para as cotações apresentadas (proposta da §8.4; o PoC ainda não persiste esse acervo).
+
+**Por que SUSEP fecha em cloud BR:** retenção de 5 anos imutável pede storage com versionamento e bloqueio de regravação, backup e RPO **0** do acervo (CD-03). Em cloud BR isso é serviço gerenciado na mesma jurisdição; em on-premise a Prumo teria de operar WORM, fita/cópia off-site e o segundo sítio sozinha, com 0,5 FTE.
+
+**Por que LGPD fecha em cloud BR:** CPF e placa **não saem do território nacional**; o provedor entra como subprocessador com DPA; o Redis de cache expira em 3600 s (minimização e descarte); a chave impede que a corretora B leia o que a A cotou. On-premise também cumpriria residência, mas a superfície de incidente (disco, backup, acesso físico) ficaria inteira no time atual.
+
+**Consequências ruins (o que se perde com cloud BR):**
+
+- A Prumo **abre mão da custódia física** dos discos: um incidente de configuração (bucket público, região errada, IAM amplo) vira incidente LGPD com dever de notificar a ANPD, mesmo com o dado “no Brasil”.
+- Entra um **subprocessador** a mais: DPA, auditoria do provedor e dependência do SLA dele para RTO de 4 h (CD-03).
+- Custo vira **opex recorrente** e há risco de lock-in em Redis gerenciado e object storage; sair exige reexportar 5 anos de cotações.
+- A escolha abre mão do isolamento físico de um rack próprio: o Redis e o acervo SUSEP compartilham a infraestrutura do provedor, com segregação só por conta, rede e IAM.
+- O cache continua efêmero e multi-tenant no mesmo Redis: a segregação entre corretoras é **lógica** (`tenant_id` na chave).
 
 ### 4.5 Limites conhecidos (não resolvidos)
 
@@ -220,27 +238,46 @@ Implementação: `internal/quotation/cache_key.go` (`PartnerCacheKey`).
 
 ### 4.6 C4 — Nível 3 (fatia implementada)
 
+Fatia protegida: `internal/quotation` + `internal/partner` + `internal/cache` + `internal/resilience`. Toda seta diz o que trafega e por qual tecnologia.
+
 ```mermaid
 flowchart TB
-  subgraph quotation_api["quotation-api"]
-    H["handler.go POST /quotes"]
-    S["service.go aggregate"]
-    CK["cache_key.go PartnerCacheKey"]
-    PC["protected.go + client.go"]
-    BR["resilience/breaker.go"]
-    MT["resilience/metrics.go"]
-    RS["cache/quote_cache.go"]
+  broker(["Corretor<br/><i>pessoa</i>"])
+
+  subgraph quotation_api["quotation-api · contêiner · Go 1.25"]
+    H["handler.go<br/><i>componente · HTTP</i>"]
+    S["service.go aggregate<br/><i>componente</i>"]
+    CK["cache_key.go PartnerCacheKey<br/><i>componente</i>"]
+    RS["cache/quote_cache.go<br/><i>componente</i>"]
+    PC["protected.go + client.go<br/><i>componente</i>"]
+    BR["resilience/breaker.go<br/><i>componente · gobreaker</i>"]
+    MT["resilience/metrics.go<br/><i>componente · OTel SDK</i>"]
   end
 
-  H --> S
-  S --> CK
-  S --> RS
-  S --> PC
-  PC --> BR
-  PC --> MT
-  BR --> MT
-  RS --> Redis[(redis)]
-  PC --> Partners[/partner mocks/]
+  Redis[("redis<br/><i>contêiner · Redis 7</i>")]
+  Slow["partner-slow<br/><i>sistema externo · mock</i>"]
+  Flaky["partner-flaky<br/><i>sistema externo · mock</i>"]
+  Deg["partner-degrading<br/><i>sistema externo · mock</i>"]
+  OTel["otel-collector<br/><i>contêiner · OTel</i>"]
+
+  broker -- "cotação do risco<br/>HTTP/JSON · POST /quotes · X-Tenant-Id" --> H
+  H -- "tenant_id + Request<br/>chamada Go in-process" --> S
+  S -- "tenant, parceira, placa, CPF, risco<br/>chamada Go in-process" --> CK
+  CK -- "chave prumo:quote:v1:tenant:...<br/>string Go" --> S
+  S -- "GET/SET Entry JSON da cotação<br/>chamada Go in-process" --> RS
+  RS -- "GET/SET chave + JSON · TTL 3600s<br/>Redis RESP/TCP · go-redis" --> Redis
+  S -- "consulta prêmio se cache miss<br/>chamada Go in-process" --> PC
+  PC -- "Allow / falha / sucesso<br/>chamada Go in-process" --> BR
+  BR -- "transição closed/open/half_open<br/>callback Go in-process" --> MT
+  PC -- "latência da consulta<br/>chamada Go in-process" --> MT
+  S -- "hit ou miss do cache<br/>chamada Go in-process" --> MT
+  PC -- "pedido de prêmio<br/>HTTP/JSON · timeout 2500 ms" --> Slow
+  PC -- "pedido de prêmio<br/>HTTP/JSON · timeout 2500 ms" --> Flaky
+  PC -- "pedido de prêmio<br/>HTTP/JSON · timeout 2500 ms" --> Deg
+  MT -- "gauges, counters, histogramas<br/>OTLP gRPC" --> OTel
+  H -- "span POST /quotes<br/>OTLP gRPC · OTel SDK" --> OTel
+  S -- "span quotation.aggregate · cache.hit<br/>OTLP gRPC · OTel SDK" --> OTel
+  PC -- "span partner.Quote · short_circuit<br/>OTLP gRPC · OTel SDK" --> OTel
 ```
 
 ---
@@ -258,6 +295,8 @@ flowchart TB
 | Compose env | `docker-compose.yml` (`REDIS_URL`, `CACHE_TTL_SECONDS`, breaker vars) |
 
 Testes determinísticos: `internal/resilience/breaker_test.go`, `internal/quotation/fallback_cache_test.go`, `internal/cache/quote_cache_test.go`.
+
+**Onde roda:** produção em **cloud pública com região no Brasil** (decisão D-04, §4.4): API, Redis de cache e acervo SUSEP na mesma região, Redis dedicado a este produto. O PoC desta entrega roda no Compose local. On-premise e cloud fora do Brasil foram descartados em D-04.
 
 ---
 
@@ -319,7 +358,7 @@ Receita bruta cotações: 120.000 × 22 × R$ 0,25 = **R$ 660.000**/mês. Econom
 
 | Item | Ano 1 (estimativa) |
 |------|---------------------|
-| 2× VM API + Redis gerenciado BR | R$ 48.000 |
+| 2× VM API + Redis gerenciado em cloud BR (D-04) | R$ 48.000 |
 | Observabilidade (retenção 30d métricas) | R$ 12.000 |
 
 ### 8.4 Auditoria (proposta, não implementada)
@@ -340,4 +379,5 @@ Investimento engenharia PoC ~10–12 h + infra ano 1; economia parceiro @30% hit
 ## Referências cruzadas
 
 - Requisitos RNF-01..05 → mecanismos §4 → arquivos §5 → alertas §6 → DR §7 → custos §8.
+- D-04 (cloud BR) → §5 “onde roda” → §7 CD-03 (DR secundário BR) → §8.3 (Redis gerenciado BR).
 - Evidências de carga: `docs/evidencias/` e README do processo na raiz.
